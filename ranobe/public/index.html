@@ -66,15 +66,13 @@
 <header>
   <a class="logo" href="#/">Dan<b>a</b>ia</a>
   <nav>
-    <button class="chip" id="lang" type="button"></button>
     <a class="chip" id="account" href="#/me"></a>
   </nav>
 </header>
 <main id="view" tabindex="-1"></main>
 
 <script>
-const T = {
-  ru: { catalog: 'Новеллы', continue: 'Продолжить чтение', chapters: 'глав', by: 'Автор', fromStart: 'Читать с начала',
+const T = { catalog: 'Новеллы', continue: 'Продолжить чтение', chapters: 'глав', by: 'Автор', fromStart: 'Читать с начала',
     addChapter: 'Добавить главу', login: 'Войти', register: 'Регистрация', email: 'Эл. почта', password: 'Пароль (не менее 8 символов)',
     name: 'Имя или псевдоним', cabinet: 'Кабинет', balance: 'Баланс', earnings: 'Заработано как автор',
     earnHint: 'Автор получает 80% от каждой покупки главы', topup: 'Пополнить на 500 ₸ (тест)', myNovels: 'Мои новеллы',
@@ -83,20 +81,9 @@ const T = {
     locked: 'Платная глава', buy: (p) => `Купить за ${p} ₸`, loginToBuy: 'Войдите, чтобы купить', notEnough: 'Недостаточно средств на балансе',
     prev: '← Назад', next: 'Далее →', free: 'бесплатно', logout: 'Выйти', empty: 'Пока нет новелл', toc: 'Оглавление',
     chapter: (n) => `Глава ${n}`, error: 'Что-то пошло не так', badLogin: 'Неверная почта или пароль', taken: 'Эта почта уже зарегистрирована',
-    yourBalance: 'Ваш баланс', supportAuthor: 'Покупка поддерживает автора напрямую' },
-  kk: { catalog: 'Новеллалар', continue: 'Оқуды жалғастыру', chapters: 'тарау', by: 'Авторы', fromStart: 'Басынан оқу',
-    addChapter: 'Тарау қосу', login: 'Кіру', register: 'Тіркелу', email: 'Эл. пошта', password: 'Құпиясөз (кемінде 8 таңба)',
-    name: 'Аты немесе бүркеншік есім', cabinet: 'Кабинет', balance: 'Баланс', earnings: 'Автор ретінде табыс',
-    earnHint: 'Әр тарау сатылымының 80%-ы авторға тиесілі', topup: '500 ₸ толтыру (тест)', myNovels: 'Менің новеллаларым',
-    newNovel: 'Жаңа новелла', title: 'Атауы', genre: 'Жанры', description: 'Сипаттамасы', create: 'Құру',
-    chapterTitle: 'Тарау атауы', text: 'Тарау мәтіні', price: 'Бағасы, ₸ (0 — тегін)', publish: 'Жариялау',
-    locked: 'Ақылы тарау', buy: (p) => `Сатып алу — ${p} ₸`, loginToBuy: 'Сатып алу үшін кіріңіз', notEnough: 'Балансыңызда қаражат жеткіліксіз',
-    prev: '← Алдыңғы', next: 'Келесі →', free: 'тегін', logout: 'Шығу', empty: 'Әзірге новелла жоқ', toc: 'Мазмұны',
-    chapter: (n) => `${n}-тарау`, error: 'Қате шықты', badLogin: 'Пошта немесе құпиясөз қате', taken: 'Бұл пошта тіркелген',
-    yourBalance: 'Сіздің балансыңыз', supportAuthor: 'Сатып алу авторды тікелей қолдайды' },
+    yourBalance: 'Ваш баланс', supportAuthor: 'Покупка поддерживает автора напрямую',
 };
-let lang = localStorage.lang || 'ru';
-const t = (k, ...a) => (typeof T[lang][k] === 'function' ? T[lang][k](...a) : T[lang][k]);
+const t = (k, ...a) => (typeof T[k] === 'function' ? T[k](...a) : T[k]);
 let me = null;
 
 // Элемент без innerHTML: пользовательский текст всегда попадает как текст.
@@ -250,9 +237,7 @@ const pages = {
 async function topup() { await api('/topup', { amount: 500 }); await loadMe(); route(); }
 async function loadMe() { me = await api('/me'); renderHeader(); }
 function renderHeader() {
-  document.getElementById('lang').textContent = lang === 'ru' ? 'Қаз' : 'Рус';
   document.getElementById('account').textContent = me ? `${me.balance} ₸ · ${t('cabinet')}` : t('login');
-  document.documentElement.lang = lang;
 }
 
 let routeSeq = 0;
@@ -269,7 +254,6 @@ async function route() {
   window.scrollTo(0, 0);
 }
 
-document.getElementById('lang').onclick = () => { lang = localStorage.lang = lang === 'ru' ? 'kk' : 'ru'; renderHeader(); route(); };
 window.addEventListener('hashchange', route);
 applyPrefs();
 loadMe().then(route);
