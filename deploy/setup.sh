@@ -9,4 +9,11 @@ if command -v ufw >/dev/null; then
   ufw --force enable
 fi
 docker compose up -d
+# coturn стартует раньше, чем Caddy получит сертификат turn.*: ждём его и перезапускаем
+source .env
+CERT=/data/caddy/certificates/acme-v02.api.letsencrypt.org-directory/turn.$DOMAIN/turn.$DOMAIN.crt
+for _ in $(seq 60); do docker compose exec -T caddy test -f "$CERT" && break; sleep 5; done
+docker compose restart coturn
+# Let's Encrypt продлевает сертификат каждые ~60 дней; еженедельный перезапуск подхватывает новый
+( crontab -l 2>/dev/null | grep -v 'restart coturn'; echo "17 4 * * 1 cd $PWD && docker compose restart coturn" ) | crontab -
 docker compose ps

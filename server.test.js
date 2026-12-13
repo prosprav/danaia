@@ -7,6 +7,7 @@ const path = require('node:path');
 process.env.INTERPRETER_KEY = 'secret';
 process.env.TURN_HOST = 'turn.test';
 process.env.TURN_SECRET = 'ts';
+process.env.TURN_TLS_HOST = 'turn.tls.test';
 process.env.CALLS_LOG = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'sl-')), 'calls.jsonl');
 const server = require('./server');
 
@@ -46,6 +47,7 @@ test('queue, match, signal relay, call log and report', async () => {
   const [, turn] = await (await fetch(`${base}/ice?id=${uid}`)).json();
   const { createHmac } = require('node:crypto');
   assert.ok(turn.username.endsWith(':' + uid));
+  assert.ok(turn.urls.includes('turns:turn.tls.test:443?transport=tcp'));
   assert.equal(turn.credential, createHmac('sha1', 'ts').update(turn.username).digest('base64'));
 
   await post('/call', { id: uid });

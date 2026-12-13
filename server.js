@@ -5,7 +5,7 @@ const path = require('node:path');
 const { randomUUID, timingSafeEqual, createHmac } = require('node:crypto');
 
 const KEY = process.env.INTERPRETER_KEY;
-const { TURN_HOST, TURN_SECRET } = process.env;
+const { TURN_HOST, TURN_TLS_HOST, TURN_SECRET } = process.env;
 const LOG = process.env.CALLS_LOG || path.join(__dirname, 'calls.jsonl');
 const INDEX = fs.readFileSync(path.join(__dirname, 'public', 'index.html'));
 
@@ -60,7 +60,9 @@ function iceServers(id) {
   const credential = createHmac('sha1', TURN_SECRET).update(username).digest('base64');
   return [
     { urls: `stun:${TURN_HOST}:3478` },
-    { urls: [`turn:${TURN_HOST}:3478?transport=udp`, `turn:${TURN_HOST}:3478?transport=tcp`], username, credential },
+    { urls: [`turn:${TURN_HOST}:3478?transport=udp`, `turn:${TURN_HOST}:3478?transport=tcp`,
+      // TURN по TLS на 443 — для сетей, где открыт только HTTPS
+      ...(TURN_TLS_HOST ? [`turns:${TURN_TLS_HOST}:443?transport=tcp`] : [])], username, credential },
   ];
 }
 

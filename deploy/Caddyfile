@@ -1,0 +1,8 @@
+{$DOMAIN} {
+	reverse_proxy app:3000
+}
+
+# Сайт только ради сертификата: coturn берёт его из тома caddy
+turn.{$DOMAIN} {
+	respond 404
+}
