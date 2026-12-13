@@ -6,7 +6,8 @@ services:
     command: node --no-warnings server.js
     volumes: [ "..:/app:ro", "data:/data" ]
     environment:
-      DB_PATH: /data/ranobe.db
+      DB_PATH: /data/library.db
+      OWNER_PASSWORD: ${OWNER_PASSWORD}
       HTTPS: "1"
     restart: unless-stopped
 

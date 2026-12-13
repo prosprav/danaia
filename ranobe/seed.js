@@ -1,12 +1,7 @@
 // Демо-наполнение: оригинальные тексты, написанные для примера. Запуск: npm run seed (только для пустой базы).
-const { db } = require('./server');
-const { scryptSync, randomBytes } = require('node:crypto');
+const { db, addChapters } = require('./server');
 
 if (db.prepare('SELECT COUNT(*) n FROM novels').get().n) { console.log('База не пуста — пропускаю'); process.exit(0); }
-
-const salt = randomBytes(16).toString('hex');
-const author = db.prepare('INSERT INTO users (email, name, pass) VALUES (?, ?, ?)')
-  .run('demo-author@danaia.kz', 'Айдана Сейт', `${salt}:${scryptSync(randomBytes(16).toString('hex'), salt, 32).toString('hex')}`).lastInsertRowid;
 
 const novels = [
   ['Степной маг', 'Фэнтези', 'Пастух Арман находит в кургане кольцо, которое слышит ветер. Теперь за ним охотятся все маги Великой степи — а он даже читать не умеет.', [
@@ -27,7 +22,7 @@ const novels = [
 ];
 
 for (const [title, genre, description, chapters] of novels) {
-  const nid = db.prepare('INSERT INTO novels (author_id, title, description, genre) VALUES (?, ?, ?, ?)').run(author, title, description, genre).lastInsertRowid;
-  chapters.forEach(([ct, price, text], i) => db.prepare('INSERT INTO chapters (novel_id, num, title, text, price) VALUES (?, ?, ?, ?, ?)').run(nid, i + 1, ct, text, price));
+  const id = db.prepare('INSERT INTO novels (title, author, genre, description) VALUES (?, ?, ?, ?)').run(title, 'Демо', genre, description).lastInsertRowid;
+  addChapters(id, chapters.map(([t, , text], i) => ({ title: `Глава ${i + 1}. ${t}`, text })));
 }
 console.log('Демо-новеллы добавлены');
