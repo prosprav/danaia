@@ -2,9 +2,10 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { randomUUID, timingSafeEqual } = require('node:crypto');
+const { randomUUID, timingSafeEqual, createHmac } = require('node:crypto');
 
 const KEY = process.env.INTERPRETER_KEY;
+const { TURN_HOST, TURN_SECRET } = process.env;
 const LOG = process.env.CALLS_LOG || path.join(__dirname, 'calls.jsonl');
 const INDEX = fs.readFileSync(path.join(__dirname, 'public', 'index.html'));
 
@@ -52,6 +53,17 @@ function drop(c) {
   match();
 }
 
+// Временные учётные данные coturn (use-auth-secret): живут сутки, привязаны к сессии.
+function iceServers(id) {
+  if (!TURN_HOST || !TURN_SECRET) return [{ urls: 'stun:stun.l.google.com:19302' }];
+  const username = `${Math.floor(Date.now() / 1000) + 86400}:${id}`;
+  const credential = createHmac('sha1', TURN_SECRET).update(username).digest('base64');
+  return [
+    { urls: `stun:${TURN_HOST}:3478` },
+    { urls: [`turn:${TURN_HOST}:3478?transport=udp`, `turn:${TURN_HOST}:3478?transport=tcp`], username, credential },
+  ];
+}
+
 function csv() {
   const rows = fs.existsSync(LOG) ? fs.readFileSync(LOG, 'utf8').split('\n').filter(Boolean).map(JSON.parse) : [];
   const esc = (v) => `"${String(v).replace(/"/g, '""')}"`;
@@ -89,6 +101,12 @@ const server = http.createServer(async (req, res) => {
     const ping = setInterval(() => res.write(': ping\n\n'), 25000);
     req.on('close', () => { clearInterval(ping); drop(c); });
     return;
+  }
+
+  if (req.method === 'GET' && url.pathname === '/ice') {
+    if (!clients.has(q.get('id'))) { res.writeHead(404); return res.end('no session'); }
+    res.writeHead(200, { 'content-type': 'application/json' });
+    return res.end(JSON.stringify(iceServers(q.get('id'))));
   }
 
   if (req.method === 'GET' && url.pathname === '/calls.csv') {
