@@ -1,0 +1,22 @@
+# Запуск: cd deploy && cp .env.example .env && (заполнить .env) && docker compose up -d
+services:
+  app:
+    image: node:22-alpine
+    working_dir: /app
+    command: node --no-warnings server.js
+    volumes: [ "..:/app:ro", "data:/data" ]
+    environment:
+      DB_PATH: /data/ranobe.db
+      HTTPS: "1"
+    restart: unless-stopped
+
+  caddy: # автоматический HTTPS (Let's Encrypt)
+    image: caddy:2
+    command: caddy reverse-proxy --from ${DOMAIN} --to app:3000
+    ports: [ "80:80", "443:443" ]
+    volumes: [ "caddy:/data" ]
+    restart: unless-stopped
+
+volumes:
+  data:
+  caddy:

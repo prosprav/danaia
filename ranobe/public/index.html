@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Danaia — новеллы</title>
+<style>
+  :root { --bg: #faf7f2; --card: #fff; --text: #1d1a16; --muted: #6f675d; --line: #e8e1d6; --accent: #b4322f; --accent-text: #fff; --read-size: 19px; }
+  body.dark { --bg: #15161a; --card: #1f2026; --text: #e7e4de; --muted: #9a958c; --line: #2e3038; --accent: #e36d5b; }
+  body.sepia { --bg: #f1e7d0; --card: #f8f0dc; --text: #3b2f1e; --muted: #7a6a50; --line: #dccfae; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, sans-serif; }
+  a { color: inherit; text-decoration: none; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+    background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .logo { font: 700 22px/1 Georgia, serif; letter-spacing: .5px; }
+  .logo b { color: var(--accent); }
+  header nav { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+  .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-size: 14px; cursor: pointer; }
+  main { max-width: 720px; margin: 0 auto; padding: 16px 16px 96px; }
+  h1 { font: 700 26px/1.2 Georgia, serif; margin: 8px 0 4px; }
+  h2 { font: 700 19px/1.3 Georgia, serif; margin: 24px 0 10px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .btn { display: inline-block; border: 0; border-radius: 12px; padding: 13px 18px; background: var(--accent); color: var(--accent-text);
+    font-weight: 600; cursor: pointer; text-align: center; }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .btn.wide { display: block; width: 100%; }
+  .cover { position: relative; border-radius: 10px; overflow: hidden; color: #fff; display: flex; align-items: flex-end;
+    padding: 10px; font: 700 15px/1.15 Georgia, serif; text-shadow: 0 1px 3px #0006; aspect-ratio: 3 / 4; }
+  .cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 40%, #0007); }
+  .cover span { position: relative; z-index: 1; }
+  .row { display: flex; gap: 14px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 12px; }
+  .row .cover { width: 84px; flex: none; }
+  .row h3 { margin: 2px 0 4px; font: 700 18px/1.25 Georgia, serif; }
+  .tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+  .desc { font-size: 14px; margin: 6px 0 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .continue { display: block; padding: 14px 16px; border-radius: 14px; background: var(--accent); color: var(--accent-text); margin-bottom: 18px; }
+  .hero { display: flex; gap: 16px; align-items: flex-end; }
+  .hero .cover { width: 120px; flex: none; font-size: 17px; }
+  .chapters a { display: flex; justify-content: space-between; gap: 12px; padding: 14px 4px; border-bottom: 1px solid var(--line); }
+  .price { white-space: nowrap; font-size: 14px; color: var(--muted); }
+  .price.lock { color: var(--accent); font-weight: 600; }
+  .reader-bar { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .reader-bar .back { margin-right: auto; }
+  article { font: var(--read-size)/1.75 Georgia, 'Times New Roman', serif; }
+  article p { margin: 0 0 1em; text-indent: 1.5em; }
+  .pager { display: flex; gap: 10px; margin-top: 28px; }
+  .pager .btn { flex: 1; }
+  .paywall { text-align: center; padding: 28px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; margin-top: 16px; }
+  .paywall .big { font-size: 40px; }
+  form label { display: block; margin: 14px 0 4px; font-size: 14px; color: var(--muted); }
+  form input, form textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); }
+  form textarea { min-height: 220px; resize: vertical; }
+  .tabs { display: flex; gap: 8px; margin: 12px 0; }
+  .tabs button { flex: 1; }
+  .tabs .on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .stat b { display: block; font-size: 24px; }
+  .err { color: #c62828; margin-top: 10px; min-height: 1.5em; }
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#/">Dan<b>a</b>ia</a>
+  <nav>
+    <button class="chip" id="lang" type="button"></button>
+    <a class="chip" id="account" href="#/me"></a>
+  </nav>
+</header>
+<main id="view" tabindex="-1"></main>
+
+<script>
+const T = {
+  ru: { catalog: 'Новеллы', continue: 'Продолжить чтение', chapters: 'глав', by: 'Автор', fromStart: 'Читать с начала',
+    addChapter: 'Добавить главу', login: 'Войти', register: 'Регистрация', email: 'Эл. почта', password: 'Пароль (не менее 8 символов)',
+    name: 'Имя или псевдоним', cabinet: 'Кабинет', balance: 'Баланс', earnings: 'Заработано как автор',
+    earnHint: 'Автор получает 80% от каждой покупки главы', topup: 'Пополнить на 500 ₸ (тест)', myNovels: 'Мои новеллы',
+    newNovel: 'Новая новелла', title: 'Название', genre: 'Жанр', description: 'Описание', create: 'Создать',
+    chapterTitle: 'Название главы', text: 'Текст главы', price: 'Цена, ₸ (0 — бесплатно)', publish: 'Опубликовать',
+    locked: 'Платная глава', buy: (p) => `Купить за ${p} ₸`, loginToBuy: 'Войдите, чтобы купить', notEnough: 'Недостаточно средств на балансе',
+    prev: '← Назад', next: 'Далее →', free: 'бесплатно', logout: 'Выйти', empty: 'Пока нет новелл', toc: 'Оглавление',
+    chapter: (n) => `Глава ${n}`, error: 'Что-то пошло не так', badLogin: 'Неверная почта или пароль', taken: 'Эта почта уже зарегистрирована',
+    yourBalance: 'Ваш баланс', supportAuthor: 'Покупка поддерживает автора напрямую' },
+  kk: { catalog: 'Новеллалар', continue: 'Оқуды жалғастыру', chapters: 'тарау', by: 'Авторы', fromStart: 'Басынан оқу',
+    addChapter: 'Тарау қосу', login: 'Кіру', register: 'Тіркелу', email: 'Эл. пошта', password: 'Құпиясөз (кемінде 8 таңба)',
+    name: 'Аты немесе бүркеншік есім', cabinet: 'Кабинет', balance: 'Баланс', earnings: 'Автор ретінде табыс',
+    earnHint: 'Әр тарау сатылымының 80%-ы авторға тиесілі', topup: '500 ₸ толтыру (тест)', myNovels: 'Менің новеллаларым',
+    newNovel: 'Жаңа новелла', title: 'Атауы', genre: 'Жанры', description: 'Сипаттамасы', create: 'Құру',
+    chapterTitle: 'Тарау атауы', text: 'Тарау мәтіні', price: 'Бағасы, ₸ (0 — тегін)', publish: 'Жариялау',
+    locked: 'Ақылы тарау', buy: (p) => `Сатып алу — ${p} ₸`, loginToBuy: 'Сатып алу үшін кіріңіз', notEnough: 'Балансыңызда қаражат жеткіліксіз',
+    prev: '← Алдыңғы', next: 'Келесі →', free: 'тегін', logout: 'Шығу', empty: 'Әзірге новелла жоқ', toc: 'Мазмұны',
+    chapter: (n) => `${n}-тарау`, error: 'Қате шықты', badLogin: 'Пошта немесе құпиясөз қате', taken: 'Бұл пошта тіркелген',
+    yourBalance: 'Сіздің балансыңыз', supportAuthor: 'Сатып алу авторды тікелей қолдайды' },
+};
+let lang = localStorage.lang || 'ru';
+const t = (k, ...a) => (typeof T[lang][k] === 'function' ? T[lang][k](...a) : T[lang][k]);
+let me = null;
+
+// Элемент без innerHTML: пользовательский текст всегда попадает как текст.
+function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k.startsWith('on') ? el.addEventListener(k.slice(2), v) : el.setAttribute(k, v);
+  el.append(...kids.flat().filter((k) => k !== null && k !== false && k !== undefined));
+  return el;
+}
+const cover = (n) => h('div', { class: 'cover', style: `background: linear-gradient(150deg, hsl(${n.id * 67 % 360} 55% 45%), hsl(${(n.id * 67 + 50) % 360} 60% 25%))` }, h('span', {}, n.title));
+
+async function api(path, body) {
+  const r = await fetch('/api' + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const data = await r.json();
+  if (!r.ok) throw Object.assign(new Error(data.error), { status: r.status });
+  return data;
+}
+
+// Настройки читалки: тема и размер шрифта
+const prefs = { theme: localStorage.theme || 'light', size: +localStorage.size || 19 };
+function applyPrefs() {
+  document.body.className = prefs.theme === 'light' ? '' : prefs.theme;
+  document.documentElement.style.setProperty('--read-size', prefs.size + 'px');
+  localStorage.theme = prefs.theme; localStorage.size = prefs.size;
+}
+
+const pages = {
+  async catalog() {
+    const novels = await api('/novels');
+    const last = JSON.parse(localStorage.last || 'null');
+    return [
+      last && h('a', { class: 'continue', href: `#/c/${last.id}` }, h('div', { class: 'muted', style: 'color:inherit;opacity:.85' }, t('continue')),
+        h('b', {}, `${last.novel} · ${t('chapter', last.num)}`)),
+      h('h1', {}, t('catalog')),
+      novels.length ? novels.map((n) => h('a', { class: 'row', href: `#/n/${n.id}` }, cover(n),
+        h('div', {}, h('span', { class: 'tag' }, n.genre), h('h3', {}, n.title),
+          h('div', { class: 'muted' }, `${n.author} · ${n.chapters} ${t('chapters')}`), h('p', { class: 'desc' }, n.description)))) : h('p', { class: 'muted' }, t('empty')),
+    ];
+  },
+
+  async novel(id) {
+    const n = await api(`/novels/${id}`);
+    return [
+      h('div', { class: 'hero' }, cover(n), h('div', {}, h('span', { class: 'tag' }, n.genre), h('h1', {}, n.title),
+        h('div', { class: 'muted' }, `${t('by')}: ${n.author}`))),
+      h('p', {}, n.description),
+      n.chapters[0] && h('a', { class: 'btn wide', href: `#/c/${n.chapters[0].id}` }, t('fromStart')),
+      n.mine && h('a', { class: 'btn ghost wide', style: 'margin-top:10px', href: `#/n/${n.id}/add` }, '+ ' + t('addChapter')),
+      h('h2', {}, `${t('toc')} · ${n.chapters.length}`),
+      h('div', { class: 'chapters' }, n.chapters.map((c) => h('a', { href: `#/c/${c.id}` },
+        h('span', {}, `${t('chapter', c.num)}. ${c.title}`),
+        c.price === 0 ? h('span', { class: 'price' }, t('free')) : c.owned ? h('span', { class: 'price' }, '✓') : h('span', { class: 'price lock' }, `🔒 ${c.price} ₸`)))),
+    ];
+  },
+
+  async chapter(id) {
+    const c = await api(`/chapters/${id}`);
+    const err = h('p', { class: 'err', role: 'alert' });
+    const bar = h('div', { class: 'reader-bar' },
+      h('a', { class: 'chip back', href: `#/n/${c.novelId}` }, '← ' + t('toc')),
+      h('button', { class: 'chip', type: 'button', 'aria-label': 'A−', onclick: () => { prefs.size = Math.max(14, prefs.size - 1); applyPrefs(); } }, 'A−'),
+      h('button', { class: 'chip', type: 'button', 'aria-label': 'A+', onclick: () => { prefs.size = Math.min(30, prefs.size + 1); applyPrefs(); } }, 'A+'),
+      h('button', { class: 'chip', type: 'button', 'aria-label': 'theme', onclick: () => {
+        prefs.theme = { light: 'sepia', sepia: 'dark', dark: 'light' }[prefs.theme]; applyPrefs(); } }, '🌓'));
+    let body;
+    if (c.locked) {
+      const buy = async () => {
+        try { await api(`/chapters/${id}/buy`, {}); await loadMe(); route(); }
+        catch (e) { err.textContent = e.status === 402 ? t('notEnough') : t('error'); }
+      };
+      body = h('div', { class: 'paywall' }, h('div', { class: 'big' }, '🔒'), h('h2', {}, t('locked')),
+        h('p', { class: 'muted' }, t('supportAuthor')),
+        me ? [h('p', {}, `${t('yourBalance')}: ${me.balance} ₸`), h('button', { class: 'btn wide', type: 'button', onclick: buy }, t('buy', c.price)),
+          me.demoPayments && h('button', { class: 'btn ghost wide', type: 'button', style: 'margin-top:10px', onclick: topup }, t('topup'))]
+          : h('a', { class: 'btn wide', href: '#/login' }, t('loginToBuy')),
+        err);
+    } else {
+      localStorage.last = JSON.stringify({ id: c.id, num: c.num, novel: c.novelTitle });
+      body = h('article', {}, c.text.split(/\n+/).map((p) => h('p', {}, p)));
+    }
+    return [bar, h('div', { class: 'muted' }, c.novelTitle), h('h1', {}, `${t('chapter', c.num)}. ${c.title}`), body,
+      h('div', { class: 'pager' },
+        c.prev && h('a', { class: 'btn ghost', href: `#/c/${c.prev}` }, t('prev')),
+        c.next && h('a', { class: 'btn', href: `#/c/${c.next}` }, t('next')))];
+  },
+
+  async login() {
+    let mode = 'login';
+    const err = h('p', { class: 'err', role: 'alert' });
+    const nameBox = h('div', { hidden: '' }, h('label', { for: 'f-name' }, t('name')), h('input', { id: 'f-name', maxlength: 60, autocomplete: 'nickname' }));
+    const tabs = ['login', 'register'].map((m) => h('button', { class: 'chip' + (m === mode ? ' on' : ''), type: 'button', onclick: () => {
+      mode = m; tabs.forEach((b, i) => b.classList.toggle('on', i === (m === 'login' ? 0 : 1))); nameBox.hidden = m === 'login'; submit.textContent = t(m);
+    } }, t(m)));
+    const submit = h('button', { class: 'btn wide', type: 'submit', style: 'margin-top:18px' }, t('login'));
+    return h('form', { onsubmit: async (e) => {
+      e.preventDefault();
+      const f = e.target.elements;
+      try {
+        await api('/' + mode, { email: f['f-email'].value, password: f['f-pass'].value, name: f['f-name'].value });
+        await loadMe(); location.hash = '#/me';
+      } catch (x) { err.textContent = x.status === 401 ? t('badLogin') : x.status === 409 ? t('taken') : t('error'); }
+    } }, h('h1', {}, t('cabinet')), h('div', { class: 'tabs' }, tabs), nameBox,
+      h('label', { for: 'f-email' }, t('email')), h('input', { id: 'f-email', type: 'email', required: '', autocomplete: 'email' }),
+      h('label', { for: 'f-pass' }, t('password')), h('input', { id: 'f-pass', type: 'password', required: '', minlength: 8, autocomplete: 'current-password' }),
+      submit, err);
+  },
+
+  async me() {
+    await loadMe();
+    if (!me) { location.hash = '#/login'; return []; }
+    const err = h('p', { class: 'err', role: 'alert' });
+    return [
+      h('h1', {}, me.name),
+      h('div', { class: 'stats' },
+        h('div', { class: 'stat' }, h('span', { class: 'muted' }, t('balance')), h('b', {}, `${me.balance} ₸`)),
+        h('div', { class: 'stat' }, h('span', { class: 'muted' }, t('earnings')), h('b', {}, `${me.earnings} ₸`))),
+      h('p', { class: 'muted' }, t('earnHint')),
+      me.demoPayments && h('button', { class: 'btn ghost wide', type: 'button', onclick: topup }, t('topup')),
+      h('h2', {}, t('myNovels')),
+      h('div', { class: 'chapters' }, me.novels.map((n) => h('a', { href: `#/n/${n.id}` }, h('span', {}, n.title), h('span', { class: 'price' }, '→')))),
+      h('h2', {}, t('newNovel')),
+      h('form', { onsubmit: async (e) => {
+        e.preventDefault();
+        const f = e.target.elements;
+        try { const { id } = await api('/novels', { title: f['n-title'].value, genre: f['n-genre'].value, description: f['n-desc'].value }); location.hash = `#/n/${id}/add`; }
+        catch { err.textContent = t('error'); }
+      } },
+        h('label', { for: 'n-title' }, t('title')), h('input', { id: 'n-title', required: '', maxlength: 120 }),
+        h('label', { for: 'n-genre' }, t('genre')), h('input', { id: 'n-genre', required: '', maxlength: 40 }),
+        h('label', { for: 'n-desc' }, t('description')), h('textarea', { id: 'n-desc', required: '', maxlength: 2000, style: 'min-height:100px' }),
+        h('button', { class: 'btn wide', type: 'submit', style: 'margin-top:16px' }, t('create')), err),
+      h('button', { class: 'btn ghost wide', type: 'button', style: 'margin-top:28px', onclick: async () => { await api('/logout', {}); await loadMe(); location.hash = '#/'; } }, t('logout')),
+    ];
+  },
+
+  async add(id) {
+    const err = h('p', { class: 'err', role: 'alert' });
+    return h('form', { onsubmit: async (e) => {
+      e.preventDefault();
+      const f = e.target.elements;
+      try { await api(`/novels/${id}/chapters`, { title: f['c-title'].value, text: f['c-text'].value, price: +f['c-price'].value || 0 }); location.hash = `#/n/${id}`; }
+      catch { err.textContent = t('error'); }
+    } }, h('h1', {}, t('addChapter')),
+      h('label', { for: 'c-title' }, t('chapterTitle')), h('input', { id: 'c-title', required: '', maxlength: 200 }),
+      h('label', { for: 'c-text' }, t('text')), h('textarea', { id: 'c-text', required: '' }),
+      h('label', { for: 'c-price' }, t('price')), h('input', { id: 'c-price', type: 'number', min: 0, max: 10000, step: 1, value: 0 }),
+      h('button', { class: 'btn wide', type: 'submit', style: 'margin-top:16px' }, t('publish')), err);
+  },
+};
+
+async function topup() { await api('/topup', { amount: 500 }); await loadMe(); route(); }
+async function loadMe() { me = await api('/me'); renderHeader(); }
+function renderHeader() {
+  document.getElementById('lang').textContent = lang === 'ru' ? 'Қаз' : 'Рус';
+  document.getElementById('account').textContent = me ? `${me.balance} ₸ · ${t('cabinet')}` : t('login');
+  document.documentElement.lang = lang;
+}
+
+let routeSeq = 0;
+async function route() {
+  const seq = ++routeSeq; // ответ устаревшего перехода не должен перерисовать новую страницу
+  const hash = location.hash.slice(1) || '/';
+  const [, page, id, sub] = hash.split('/');
+  const view = document.getElementById('view');
+  const name = page === 'n' ? (sub === 'add' ? 'add' : 'novel') : page === 'c' ? 'chapter' : page === 'login' ? 'login' : page === 'me' ? 'me' : 'catalog';
+  let kids;
+  try { kids = [await pages[name](id)].flat(Infinity).filter(Boolean); } catch { kids = [h('p', { class: 'err' }, t('error'))]; }
+  if (seq !== routeSeq) return;
+  view.replaceChildren(...kids);
+  window.scrollTo(0, 0);
+}
+
+document.getElementById('lang').onclick = () => { lang = localStorage.lang = lang === 'ru' ? 'kk' : 'ru'; renderHeader(); route(); };
+window.addEventListener('hashchange', route);
+applyPrefs();
+loadMe().then(route);
+</script>
+</body>
+</html>

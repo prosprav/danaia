@@ -1,0 +1,10 @@
+{
+  "name": "danaia-ranobe",
+  "private": true,
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "seed": "node --no-warnings seed.js",
+    "test": "node --no-warnings --test"
+  },
+  "engines": { "node": ">=22.13" }
+}
